@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <title>变有钱 · 个人财富账本</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7m14 8h2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6m3-3v4l3 2"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3c1.2 5.4 2.4 6.6 8 8-5.6 1.4-6.8 2.6-8 8-1.2-5.4-2.4-6.6-8-8 5.6-1.4 6.8-2.6 8-8zm8 12v6m-3-3h6M20 3v4m-2-2h4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 7a8.5 8.5 0 0 0-14.8 1.8M20 3v5h-5M4 17a8.5 8.5 0 0 0 14.8-1.8M4 21v-5h5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 4v16h18M7 14l4-4 4 2 5-6"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 3a9 9 0 1 0 10 10H11Zm3 0v7h7a8 8 0 0 0-7-7Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></symbol>
+</svg>
+
+<aside class="sidebar">
+  <a class="brand" href="#dashboard" aria-label="变有钱首页">
+    <span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span><strong>变有钱</strong><small>个人财富账本</small></span>
+  </a>
+  <nav aria-label="主导航">
+    <a href="#dashboard" data-view="dashboard" aria-label="财富总览"><svg><use href="#i-grid"/></svg><span>财富总览</span></a>
+    <a href="#assets" data-view="assets" aria-label="我的资产"><svg><use href="#i-wallet"/></svg><span>我的资产</span></a>
+    <a href="#history" data-view="history" aria-label="变动记录"><svg><use href="#i-history"/></svg><span>变动记录</span></a>
+    <a href="#insights" data-view="insights" aria-label="AI 分析"><svg><use href="#i-spark"/></svg><span>AI 分析</span></a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="storage-link" href="/api/backup"><svg><use href="#i-db"/></svg><span>备份本地账本</span><svg class="external"><use href="#i-arrow"/></svg></a>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="toolbar">
+    <div class="local-label"><span class="status-dot"></span> 本地账本</div>
+    <div class="toolbar-actions">
+      <span id="today-label" class="date-label"></span>
+      <button type="button" class="button subtle" id="sync-button"><svg><use href="#i-sync"/></svg><span>行情与汇率</span></button>
+      <button type="button" class="button primary" data-action="new"><svg><use href="#i-plus"/></svg><span>录入资产</span></button>
+    </div>
+  </header>
+  <p class="error banner" id="load-error" role="alert" hidden></p>
+  <section class="view" data-page="dashboard">
+    <div class="page-heading">
+      <h1>财富总览</h1>
+      <label class="month-picker"><span class="sr-only">月报月份</span><input type="month" id="report-month"></label>
+    </div>
+    <div class="summary-grid">
+      <section class="balance-card">
+        <div class="balance-caption"><svg><use href="#i-wallet"/></svg> 当前总资产 <span>CNY</span></div>
+        <strong id="portfolio-total">—</strong>
+        <div id="portfolio-caption" class="balance-note">正在读取账本</div>
+      </section>
+      <section class="metric">
+        <span class="metric-icon green"><svg><use href="#i-chart"/></svg></span>
+        <div class="metric-name">本月盈亏</div>
+        <strong id="metric-profit">—</strong>
+        <small id="profit-note">扣除外部净入金</small>
+      </section>
+      <section class="metric">
+        <span class="metric-icon blue"><svg><use href="#i-arrow"/></svg></span>
+        <div class="metric-name">资产变动</div>
+        <strong id="metric-change">—</strong>
+        <small>期末资产减期初资产</small>
+      </section>
+      <section class="metric">
+        <span class="metric-icon amber"><svg><use href="#i-wallet"/></svg></span>
+        <div class="metric-name">外部净入金</div>
+        <strong id="metric-net">—</strong>
+        <small>外部入金减出金</small>
+      </section>
+    </div>
+
+    <div class="charts">
+      <section class="panel trend-panel">
+        <div class="panel-heading">
+          <div><h2>资产趋势</h2><p>按期末估值，人民币计价</p></div>
+          <div class="segments" role="group" aria-label="趋势周期">
+            <button type="button" data-span="week" aria-pressed="false">周度</button>
+            <button type="button" data-span="month" aria-pressed="true">月度</button>
+          </div>
+        </div>
+        <div class="trend-chart">
+          <canvas id="trend-canvas" aria-label="人民币资产价值折线图" role="img"></canvas>
+          <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+          <p class="chart-empty" id="trend-empty">录入资产后，这里将显示每期资产价值。</p>
+        </div>
+        <div id="trend-legend" class="chart-legend" aria-label="切换曲线"></div>
+      </section>
+      <section class="panel allocation-panel">
+        <div class="panel-heading"><div><h2>资产配置</h2><p>按已估值资产统计</p></div><span class="metric-icon green"><svg><use href="#i-pie"/></svg></span></div>
+        <div class="donut" id="donut" role="img" aria-label="资产配置饼图">
+          <div class="donut-center"><span>资产类别</span><strong id="allocation-count">0</strong></div>
+        </div>
+        <div class="allocation-legend" id="allocation-legend"></div>
+      </section>
+    </div>
+    <section class="panel holdings">
+      <div class="panel-heading"><div><h2>资产明细</h2><p>查看原币金额与人民币估值</p></div>
+        <a class="text-link" href="#assets">查看全部 <svg><use href="#i-right"/></svg></a>
+      </div>
+      <div id="overview-assets"></div>
+    </section>
+  </section>
+
+  <section class="view" data-page="assets" hidden>
+    <div class="page-heading"><h1>我的资产</h1><button type="button" class="button subtle" data-action="event"><svg><use href="#i-plus"/></svg>记录变动</button></div>
+    <section class="panel holdings">
+      <div class="panel-heading"><div><h2>资产明细</h2><p>点击名称查看历史和报价</p></div><select id="asset-filter" aria-label="筛选资产类别"><option value="">全部类别</option></select></div>
+      <div id="all-assets"></div>
+    </section>
+  </section>
+
+  <section class="view" data-page="history" hidden>
+    <div class="page-heading"><h1>变动记录</h1><button type="button" class="button subtle" data-action="event"><svg><use href="#i-plus"/></svg>记录变动</button></div>
+    <section class="panel holdings">
+      <div class="panel-heading"><div><h2>资产操作</h2><p>按生效日期查看金额、份额及修改原因</p></div><select id="history-filter" aria-label="筛选资产"><option value="">全部资产</option></select></div>
+      <div id="history-list"></div>
+    </section>
+  </section>
+
+  <section class="view" data-page="insights" hidden>
+    <div class="page-heading"><h1>AI 分析</h1></div>
+    <div class="insight-grid">
+      <section class="panel insight-form">
+        <h2>分析范围</h2>
+        <p>生成中文财务规划提示词，分析资产配置及短期和长期行动。</p>
+        <form id="prompt-form">
+          <label>开始日期 <input name="start" type="date" required></label>
+          <label>结束日期 <input name="end" type="date" required></label>
+          <label class="check"><input name="include_codes" type="checkbox"> 附上证券编号供核对</label>
+          <label class="check"><input name="percent" type="checkbox"> 使用占比隐藏具体金额</label>
+          <button class="button primary" type="submit"><svg><use href="#i-spark"/></svg>生成提示词</button>
+        </form>
+      </section>
+      <section class="panel insight-preview">
+        <div class="panel-heading"><div><h2>提示词预览</h2><p>投资资产按名称列出，现金账户用编号区分。</p></div>
+          <button type="button" class="button subtle" id="copy-prompt" disabled><svg><use href="#i-copy"/></svg>复制</button></div>
+        <textarea id="prompt-output" aria-label="提示词预览" readonly placeholder="选择日期后生成可复制的提示词"></textarea>
+      </section>
+    </div>
+  </section>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" class="icon-button" data-action="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button></div>
+  <div id="dialog-content"></div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
